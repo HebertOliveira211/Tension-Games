@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1115">
+  <title>Criar Conta | TENSION GAMES</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="storage.js" defer></script>
+</head>
+<body>
+  <main class="auth-page">
+    <form class="auth-card" id="register-form" novalidate>
+      <a class="brand" href="telaprincipal.html">TENSION <span>G</span>AMES</a>
+
+      <!-- Alternância direta entre Login e Cadastro -->
+      <div class="auth-tabs" role="tablist" aria-label="Modo de acesso">
+        <a class="auth-tab" href="projeto.html">Entrar</a>
+        <a class="auth-tab active" href="cadastro.html" aria-current="page">Criar conta</a>
+      </div>
+
+      <h1>Crie sua conta.</h1>
+      <p class="auth-subtitle">Salve sua lista de desejos, finalize pedidos e acesse suas chaves digitais.</p>
+
+      <div class="auth-field">
+        <label for="reg-username">Nome de jogador</label>
+        <input id="reg-username" type="text" placeholder="Ex.: PlayerOne" required minlength="3" autocomplete="username">
+      </div>
+
+      <div class="auth-field">
+        <label for="reg-email">E-mail</label>
+        <input id="reg-email" type="email" placeholder="voce@exemplo.com" required autocomplete="email">
+      </div>
+
+      <div class="auth-field">
+        <label for="reg-password">Senha</label>
+        <input id="reg-password" type="password" placeholder="Mínimo de 6 caracteres" required minlength="6" autocomplete="new-password">
+        <!-- Medidor visual de força da senha -->
+        <div class="strength-meter" aria-hidden="true">
+          <div class="strength-bar" id="strength-bar"></div>
+        </div>
+        <span class="strength-text" id="strength-text">Digite uma senha com pelo menos 6 caracteres.</span>
+      </div>
+
+      <div class="auth-field">
+        <label for="reg-confirm">Confirmar senha</label>
+        <input id="reg-confirm" type="password" placeholder="Repita sua senha" required minlength="6" autocomplete="new-password">
+      </div>
+
+      <label class="auth-checkbox">
+        <input id="reg-terms" type="checkbox" required>
+        <span>Concordo com os termos de simulação da Tension Games e entendo que os dados ficam salvos apenas neste navegador.</span>
+      </label>
+
+      <button class="button button-primary" type="submit">
+        <i class="bi bi-person-plus-fill"></i> Criar minha conta
+      </button>
+
+      <div class="auth-feedback" id="auth-feedback" role="alert"></div>
+
+      <div class="auth-note">
+        <i class="bi bi-shield-lock-fill"></i>
+        Ambiente seguro demonstrativo: sua conta é salva localmente no navegador via <code>localStorage</code> para testar cadastro, login, favoritos e biblioteca.
+      </div>
+
+      <a class="auth-back" href="telaprincipal.html"><i class="bi bi-arrow-left"></i> Voltar para a loja</a>
+    </form>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const form = document.querySelector("#register-form");
+      const usernameInput = document.querySelector("#reg-username");
+      const emailInput = document.querySelector("#reg-email");
+      const passwordInput = document.querySelector("#reg-password");
+      const confirmInput = document.querySelector("#reg-confirm");
+      const termsInput = document.querySelector("#reg-terms");
+      const strengthBar = document.querySelector("#strength-bar");
+      const strengthText = document.querySelector("#strength-text");
+      const feedback = document.querySelector("#auth-feedback");
+
+      /**
+       * Exibe mensagens de erro ou sucesso diretamente no cartão do formulário,
+       * evitando janelas popup invasivas.
+       */
+      function showFeedback(type, message) {
+        feedback.className = `auth-feedback ${type}`;
+        feedback.textContent = message;
+      }
+
+      /**
+       * Avalia a força da senha em tempo real considerando tamanho,
+       * letras maiúsculas, números e símbolos.
+       */
+      passwordInput.addEventListener("input", function () {
+        const value = passwordInput.value;
+        let score = 0;
+        if (value.length >= 6) score += 1;
+        if (value.length >= 10) score += 1;
+        if (/[A-Z]/.test(value) && /[0-9]/.test(value)) score += 1;
+        if (/[^A-Za-z0-9]/.test(value)) score += 1;
+
+        const levels = [
+          { width: "0%", color: "transparent", label: "Digite uma senha com pelo menos 6 caracteres." },
+          { width: "28%", color: "#ff4d6d", label: "Senha fraca — adicione números ou mais letras." },
+          { width: "55%", color: "#ffb703", label: "Senha média — boa, mas pode ficar mais forte." },
+          { width: "80%", color: "#00d2e6", label: "Senha forte — ótimo nível de proteção." },
+          { width: "100%", color: "#2ee59d", label: "Senha muito forte!" }
+        ];
+
+        const level = levels[value.length === 0 ? 0 : score];
+        strengthBar.style.width = level.width;
+        strengthBar.style.background = level.color;
+        strengthText.textContent = level.label;
+      });
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        if (passwordInput.value !== confirmInput.value) {
+          showFeedback("error", "As senhas digitadas não conferem.");
+          confirmInput.focus();
+          return;
+        }
+
+        if (!termsInput.checked) {
+          showFeedback("error", "Marque a confirmação dos termos para continuar.");
+          return;
+        }
+
+        const result = window.TensionStore.registerUser({
+          username: usernameInput.value,
+          email: emailInput.value,
+          password: passwordInput.value
+        });
+
+        if (!result.ok) {
+          showFeedback("error", result.message);
+          return;
+        }
+
+        showFeedback("success", `Conta criada para ${result.user.username}! Redirecionando para a loja...`);
+        setTimeout(() => {
+          window.location.href = "telaprincipal.html";
+        }, 900);
+      });
+    });
+  </script>
+</body>
+</html>

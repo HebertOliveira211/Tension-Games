@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1115">
+  <title>Entrar | TENSION GAMES</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="storage.js" defer></script>
+</head>
+<body>
+  <main class="auth-page">
+    <form class="auth-card" id="login-form" novalidate>
+      <a class="brand" href="telaprincipal.html">TENSION <span>G</span>AMES</a>
+
+      <!-- Alternância direta entre Login e Cadastro -->
+      <div class="auth-tabs" role="tablist" aria-label="Modo de acesso">
+        <a class="auth-tab active" href="projeto.html" aria-current="page">Entrar</a>
+        <a class="auth-tab" href="cadastro.html">Criar conta</a>
+      </div>
+
+      <h1>Bem-vindo de volta.</h1>
+      <p class="auth-subtitle">Acesse sua conta para gerenciar favoritos e sua biblioteca digital.</p>
+
+      <div class="auth-field">
+        <label for="email">E-mail</label>
+        <input id="email" type="email" placeholder="voce@exemplo.com" required autocomplete="email">
+      </div>
+
+      <div class="auth-field">
+        <label for="password">Senha</label>
+        <input id="password" type="password" placeholder="Digite sua senha" required autocomplete="current-password" minlength="6">
+      </div>
+
+      <button class="button button-primary" type="submit">
+        <i class="bi bi-box-arrow-in-right"></i> Entrar na loja
+      </button>
+
+      <div class="auth-feedback" id="auth-feedback" role="alert"></div>
+
+      <div class="auth-note">
+        <i class="bi bi-shield-check"></i>
+        Ainda não tem conta? Clique em <strong>Criar conta</strong> acima para testar o cadastro completo no navegador.
+      </div>
+
+      <a class="auth-back" href="telaprincipal.html"><i class="bi bi-arrow-left"></i> Voltar para a loja</a>
+    </form>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const form = document.querySelector("#login-form");
+      const emailInput = document.querySelector("#email");
+      const passwordInput = document.querySelector("#password");
+      const feedback = document.querySelector("#auth-feedback");
+
+      function showFeedback(type, message) {
+        feedback.className = `auth-feedback ${type}`;
+        feedback.textContent = message;
+      }
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const result = window.TensionStore.loginUser({
+          email: emailInput.value,
+          password: passwordInput.value
+        });
+
+        if (!result.ok) {
+          showFeedback("error", result.message);
+          return;
+        }
+
+        showFeedback("success", `Login confirmado! Bem-vindo, ${result.user.username}.`);
+        setTimeout(() => {
+          window.location.href = "telaprincipal.html";
+        }, 800);
+      });
+    });
+  </script>
+</body>
+</html>
